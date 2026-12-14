@@ -1107,7 +1107,7 @@ function trocarCanal(canal) {
   pararVideo();
   const doDia = segmentosDoDia();
   if (doDia.length) {
-    estado.playhead = doDia[0].inicioEpochMs;
+    estado.playhead = doDia[doDia.length - 1].inicioEpochMs;
   } else {
     const todos = segmentosDoCanal(canal);
     if (todos.length) {
@@ -1134,7 +1134,7 @@ function trocarDia(diaStr) {
   pararVideo();
   const doDia = segmentosDoDia();
   const ini = inicioDoDia(diaStr, estado.fuso);
-  estado.playhead = doDia.length ? doDia[0].inicioEpochMs : ini;
+  estado.playhead = doDia.length ? doDia[doDia.length - 1].inicioEpochMs : ini;
   sincronizarInputDia();
   centralizarJanelaNoPlayhead();
   desenharTimeline();
