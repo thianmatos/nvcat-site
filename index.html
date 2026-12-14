@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NV-CAT — Assistir gravações e ativar o site local</title>
+<meta name="description" content="Site companheiro do NV-CAT Local NVR: assista às gravações da nuvem (Google Drive) e ative sob demanda o site local do aparelho, que fica desligado por padrão.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23e91e63'/%3E%3Ctext x='32' y='42' font-family='Arial,sans-serif' font-size='24' font-weight='bold' fill='white' text-anchor='middle'%3ENV%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+</head>
+<body>
+<header class="topo">
+  <div class="marca">
+    <span class="logo" aria-hidden="true">NV</span>
+    <div class="marca-texto">
+      <strong>NV-CAT</strong>
+      <small>Local NVR · By @thianmatos</small>
+    </div>
+  </div>
+  <div class="topo-acoes">
+    <button id="btn-tema" class="btn btn-fantasma" type="button" aria-label="Alternar tema claro/escuro">Tema</button>
+    <button id="btn-atualizar" class="btn btn-fantasma oculto" type="button">Atualizar</button>
+    <button id="btn-sair" class="btn btn-fantasma oculto" type="button">Sair</button>
+  </div>
+</header>
+
+<main class="conteudo">
+  <div id="banner-demo" class="banner banner-info oculto" role="status">
+    Modo demonstração: dados falsos só para ver a interface. Nenhum vídeo real é carregado.
+  </div>
+  <div id="banner-erro" class="banner banner-erro oculto" role="alert"></div>
+  <div id="banner-hevc" class="banner banner-aviso oculto" role="alert"></div>
+
+  <!-- Estado: não logado -->
+  <section id="tela-login" class="cartao">
+    <h1>Assistir às gravações do seu NV-CAT</h1>
+    <p>
+      Este site é o companheiro do aplicativo <strong>NV-CAT Local NVR</strong>. Ele mostra
+      gravações e pode pedir para o aparelho ligar o site local: nada é gravado, apagado ou
+      configurado por aqui.
+    </p>
+    <p>
+      Entrando com a <strong>mesma conta Google</strong> usada no aplicativo, você assiste às
+      gravações que o aparelho enviou para o seu Google Drive e pode <strong>ativar o site
+      local</strong> do aparelho (rede de casa, com a senha configurada no app). O servidor
+      local fica <strong>desligado por padrão</strong>: ao tocar em “Ativar site local”, o
+      pedido vai pelo seu Drive, o aparelho liga o servidor quando verificar (pode levar até
+      ~1 minuto) e ele desliga sozinho após 30 minutos sem uso.
+    </p>
+    <p class="nota">
+      Sem o aplicativo instalado e enviando gravações para a nuvem, este site não encontra nada —
+      ele só funciona junto com o NV-CAT.
+    </p>
+    <button id="btn-entrar" class="btn btn-google" type="button">
+      <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.6-.4-3.9z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 16.3 4 9.7 8.2 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C36.9 39.2 44 34 44 24c0-1.3-.1-2.6-.4-3.9z"/></svg>
+      Entrar com o Google
+    </button>
+    <p class="nota">
+      O site pede acesso apenas aos arquivos que o próprio NV-CAT criou no seu Drive
+      (permissão <code>drive.file</code>). Ele não lê o resto do seu Drive e não tem servidor:
+      tudo acontece no seu navegador.
+    </p>
+    <div class="explicacao-local">
+      <h2>E o login da rede local?</h2>
+      <p>
+        As gravações guardadas <strong>no aparelho</strong> são assistidas pelo site local que o
+        próprio NV-CAT serve na rede da sua casa, protegido pela senha configurada no aplicativo.
+        São dois modos separados: Google = nuvem; rede local = aparelho. Depois de entrar com o
+        Google, você escolhe <strong>“Uso armazenamento Local”</strong> ou <strong>“Uso armazenamento em Nuvem (Google Drive)”</strong>. No modo Local aparece o botão <strong>“Ativar site local”</strong>: o pedido é gravado no
+        seu Drive, o aparelho — que precisa estar aberto/gravando, com o Drive conectado e a
+        senha configurada nos Ajustes — liga o servidor ao verificar o pedido, e aí aparece o
+        botão para abrir o site local. Sem uso, ele desliga sozinho em 30 minutos.
+      </p>
+    </div>
+  </section>
+
+  <!-- Estado: logado -->
+  <div id="tela-app" class="oculto">
+    <!-- Escolha do armazenamento (logo depois do login Google) -->
+    <section id="tela-escolha" class="cartao">
+      <h2>Onde estão as gravações que você quer assistir?</h2>
+      <p>Escolha o armazenamento. Dá para voltar e trocar quando quiser.</p>
+      <div class="opcoes-armazenamento">
+        <button id="btn-modo-local" class="btn opcao-armazenamento" type="button">
+          <strong>Uso armazenamento Local</strong>
+          <span>Gravações guardadas no aparelho, na rede de casa. O site local é ativado sob demanda e pede a senha configurada no app.</span>
+        </button>
+        <button id="btn-modo-nuvem" class="btn opcao-armazenamento" type="button">
+          <strong>Uso armazenamento em Nuvem (Google Drive)</strong>
+          <span>Gravações que o aparelho enviou para o seu Google Drive, com a timeline da nuvem.</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- Modo Local: presença / ativação do site local -->
+    <div id="tela-local" class="oculto">
+      <p><button id="btn-voltar-local" class="btn btn-fantasma" type="button">← Trocar armazenamento</button></p>
+      <section id="cartao-presenca" class="cartao" aria-live="polite"></section>
+    </div>
+
+    <!-- Modo Nuvem: timeline do Google Drive -->
+    <div id="tela-nuvem" class="oculto">
+      <p><button id="btn-voltar-nuvem" class="btn btn-fantasma" type="button">← Trocar armazenamento</button></p>
+
+    <!-- Estado: logado, mas sem dados do app -->
+    <section id="cartao-sem-dados" class="cartao oculto">
+      <h2>Nenhuma gravação encontrada nesta conta</h2>
+      <p>
+        Você entrou com o Google, mas não há informações do NV-CAT no Drive desta conta.
+        Este site só funciona junto com o aplicativo: é o NV-CAT, no seu aparelho, quem envia
+        as gravações e as informações de horário para a nuvem.
+      </p>
+      <ol class="passos">
+        <li>Abra o <strong>NV-CAT</strong> no aparelho que grava as câmeras.</li>
+        <li>Confira se a conta Google do aplicativo é a <strong>mesma</strong> que você usou aqui.</li>
+        <li>Ative o envio das gravações para o Google Drive nos ajustes do app e deixe a gravação ligada.</li>
+        <li>Espere alguns minutos (o primeiro envio pode demorar) e toque em <strong>Atualizar</strong>.</li>
+      </ol>
+      <button id="btn-atualizar-2" class="btn btn-primario" type="button">Atualizar agora</button>
+    </section>
+
+    <!-- Estado: aparelho conhecido, mas nuvem ainda sem gravações -->
+    <section id="cartao-nuvem-vazia" class="cartao oculto">
+      <h2>Nenhuma gravação na nuvem ainda</h2>
+      <p>
+        O NV-CAT já se apresentou nesta conta, mas ainda não há gravações enviadas para o
+        Google Drive — ou o envio para a nuvem está desligado no aplicativo, ou os primeiros
+        segmentos ainda estão subindo. As gravações guardadas no aparelho continuam acessíveis
+        pelo site local: volte em “Trocar armazenamento”, escolha “Uso armazenamento Local”, ative e abra na mesma rede Wi-Fi.
+      </p>
+      <button id="btn-atualizar-3" class="btn btn-primario" type="button">Atualizar agora</button>
+    </section>
+
+    <!-- Timeline da nuvem -->
+    <section id="cartao-timeline" class="cartao oculto">
+      <div class="timeline-cabecalho">
+        <h2>Gravações na nuvem</h2>
+        <span id="info-fuso" class="nota"></span>
+      </div>
+
+      <div class="video-wrap">
+        <video id="video" playsinline preload="metadata"></video>
+        <div id="video-vazio" class="video-vazio">
+          <p id="video-vazio-texto">Escolha um horário na timeline ou toque em Reproduzir.</p>
+        </div>
+        <div id="video-carregando" class="video-carregando oculto">Baixando segmento…</div>
+      </div>
+
+      <div class="controles">
+        <button id="btn-play" class="btn btn-primario" type="button">▶ Reproduzir</button>
+        <span id="relogio" class="relogio" aria-live="off">--:--:--</span>
+        <div class="velocidades" role="group" aria-label="Velocidade de reprodução">
+          <button type="button" class="btn btn-chip" data-velocidade="0.5">0,5x</button>
+          <button type="button" class="btn btn-chip ativo" data-velocidade="1">1x</button>
+          <button type="button" class="btn btn-chip" data-velocidade="2">2x</button>
+          <button type="button" class="btn btn-chip" data-velocidade="4">4x</button>
+        </div>
+        <button id="btn-baixar" class="btn btn-fantasma" type="button" disabled>Baixar segmento</button>
+      </div>
+      <p id="status-playback" class="nota" aria-live="polite"></p>
+
+      <div class="linha-seletores">
+        <div id="seletor-canais" class="seletor-canais" role="group" aria-label="Câmera"></div>
+        <div class="seletor-dia">
+          <button id="btn-dia-anterior" class="btn btn-chip" type="button" aria-label="Dia anterior">‹</button>
+          <input id="input-dia" type="date" aria-label="Dia das gravações">
+          <button id="btn-dia-seguinte" class="btn btn-chip" type="button" aria-label="Dia seguinte">›</button>
+        </div>
+      </div>
+
+      <div class="linha-zoom">
+        <span class="rotulo-zoom">Zoom</span>
+        <div class="zooms" role="group" aria-label="Zoom da timeline">
+          <button type="button" class="btn btn-chip ativo" data-zoom="86400000">24h</button>
+          <button type="button" class="btn btn-chip" data-zoom="21600000">6h</button>
+          <button type="button" class="btn btn-chip" data-zoom="3600000">1h</button>
+          <button type="button" class="btn btn-chip" data-zoom="600000">10min</button>
+        </div>
+        <span class="nota dica-timeline">Toque na timeline para ir ao horário. Arraste para mover.</span>
+      </div>
+
+      <canvas id="timeline" height="96" aria-label="Timeline do dia: faixas azuis são gravações"></canvas>
+
+      <div id="puxador" class="puxador" aria-label="Barra puxadora da timeline: arraste e solte para mover a janela de tempo">
+        <div class="puxador-trilho"></div>
+        <div class="puxador-centro" aria-hidden="true"></div>
+        <div id="puxador-alca" class="puxador-alca" aria-hidden="true"><span></span><span></span><span></span></div>
+      </div>
+      <p class="nota">Puxe a barra para os lados e solte; puxe de novo para continuar movendo a timeline.</p>
+
+      <p id="timeline-vazia" class="nota oculto">Nenhuma gravação neste dia para esta câmera.</p>
+    </section>
+    </div><!-- /tela-nuvem -->
+  </div>
+</main>
+
+<footer class="rodape">
+  <p>NV-CAT Local NVR · By @thianmatos · Assistir gravações e ativar o site local sob demanda.</p>
+</footer>
+
+<script src="app.js"></script>
+</body>
+</html>
