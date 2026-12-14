@@ -1248,13 +1248,24 @@ function desenharTimeline() {
   // Segmentos gravados (faixas azuis)
   const doDia = segmentosDoDia();
   ctx.fillStyle = corAzul;
-  for (const s of doDia) {
+  for (let i = 0; i < doDia.length; i++) {
+    const s = doDia[i];
+    const prox = doDia[i + 1];
+    const ant = doDia[i - 1];
+    // Segmentos contiguos (gap de rotacao <=2s) desenham colados,
+    // sem canto arredondado no meio: nada de espacinhos falsos.
+    const colaProx = prox && prox.inicioEpochMs - s.fimEpochMs >= 0
+      && prox.inicioEpochMs - s.fimEpochMs <= 2000;
+    const colaAnt = ant && s.inicioEpochMs - ant.fimEpochMs >= 0
+      && s.inicioEpochMs - ant.fimEpochMs <= 2000;
+    const fimVisual = colaProx ? prox.inicioEpochMs : s.fimEpochMs;
     const x1 = Math.max(0, x(s.inicioEpochMs));
-    const x2 = Math.min(largura, x(s.fimEpochMs));
+    const x2 = Math.min(largura, x(fimVisual));
     if (x2 <= x1) continue;
     const w = Math.max(2, x2 - x1);
     ctx.beginPath();
-    if (ctx.roundRect) ctx.roundRect(x1, topoFaixa, w, alturaFaixa, 4);
+    if (ctx.roundRect && !colaProx && !colaAnt)
+      ctx.roundRect(x1, topoFaixa, w, alturaFaixa, 4);
     else ctx.rect(x1, topoFaixa, w, alturaFaixa);
     ctx.fill();
   }
