@@ -53,7 +53,7 @@ const DEMO = new URLSearchParams(location.search).get("demo") === "1";
 /* ---------------- Estado ---------------- */
 const estado = {
   modo: null,           // null (escolha) | "local" | "nuvem" — depois do login
-  token: null,          // access token do Google (só na memória, nunca salvo)
+  token: null,          // access token do Google (salvo no navegador p/ não pedir login toda hora)
   tokenClient: null,
   presenca: null,       // presence.json normalizado ou null
   indice: null,         // index.json normalizado ou null
@@ -178,6 +178,34 @@ function fmtBytes(n) {
 /* ============================================================
    Google Identity Services + Drive API
    ============================================================ */
+
+/* Login salvo: o token do Google dura ~1h. Guardamos token+validade no
+   navegador; ao reabrir o site, se ainda vale, entra direto. Se venceu,
+   tentamos renovar em silencio (prompt "none") — se o navegador bloquear,
+   a tela de login aparece sem erro. "Sair" apaga tudo e revoga. */
+const CHAVE_SESSAO = "nvcat-sessao";
+let renovandoEmSilencio = false;
+function salvarSessao(token, expiresInSeg) {
+  try {
+    localStorage.setItem(CHAVE_SESSAO, JSON.stringify({
+      token, expiraEm: Date.now() + (Number(expiresInSeg) || 3600) * 1000,
+    }));
+  } catch (e) { /* navegador sem storage: segue sem salvar */ }
+}
+function limparSessao() {
+  try { localStorage.removeItem(CHAVE_SESSAO); } catch (e) { /* ignora */ }
+}
+function sessaoSalvaValida() {
+  try {
+    const s = JSON.parse(localStorage.getItem(CHAVE_SESSAO) || "null");
+    if (s && s.token && s.expiraEm > Date.now() + 60000) return s.token;
+  } catch (e) { /* ignora */ }
+  return null;
+}
+function temSessaoSalva() {
+  try { return !!localStorage.getItem(CHAVE_SESSAO); } catch (e) { return false; }
+}
+
 function initGoogle() {
   if (DEMO) return;
   const tentar = () => {
@@ -186,15 +214,19 @@ function initGoogle() {
         client_id: CONFIG.GOOGLE_CLIENT_ID,
         scope: CONFIG.GOOGLE_SCOPE,
         callback: (resp) => {
+          const silencioso = renovandoEmSilencio;
+          renovandoEmSilencio = false;
           if (resp && resp.access_token) {
             estado.token = resp.access_token;
+            salvarSessao(resp.access_token, resp.expires_in);
             erroBanner("");
             aoEntrar();
-          } else {
+          } else if (!silencioso) {
             erroBanner("O login com o Google não foi concluído. Tente de novo.");
           }
         },
         error_callback: (err) => {
+          if (renovandoEmSilencio) { renovandoEmSilencio = false; return; }
           console.warn("GIS erro:", err);
           erroBanner(
             "Não foi possível abrir o login do Google. Se você acabou de hospedar o site, " +
@@ -203,6 +235,15 @@ function initGoogle() {
           );
         },
       });
+      const salvo = sessaoSalvaValida();
+      if (salvo && !estado.token) {
+        estado.token = salvo;
+        aoEntrar();
+      } else if (!estado.token && temSessaoSalva()) {
+        renovandoEmSilencio = true;
+        try { estado.tokenClient.requestAccessToken({ prompt: "none" }); }
+        catch (e) { renovandoEmSilencio = false; }
+      }
       return true;
     }
     return false;
@@ -234,6 +275,7 @@ $("btn-sair").addEventListener("click", () => {
     try { google.accounts.oauth2.revoke(estado.token, () => {}); } catch (e) { /* ignora */ }
   }
   estado.token = null;
+  limparSessao();
   estado.modo = null;
   pararTimersAtivacao();
   estado.ativacao.fase = "ocioso";
@@ -256,6 +298,7 @@ async function driveFetch(url, opcoes) {
   });
   if (resp.status === 401) {
     estado.token = null;
+    limparSessao();
     throw new Error("SESSAO_EXPIRADA");
   }
   if (!resp.ok) throw new Error(`Drive respondeu ${resp.status}`);
@@ -470,6 +513,46 @@ async function atualizarPresenca() {
     renderPresenca();
   } catch (e) { /* silencioso: a próxima tentativa corrige */ }
 }
+
+
+/* Atualização automática das gravações: a cada minuto relê o índice do
+   Drive em silencio e redesenha a timeline com os segmentos novos, sem
+   interromper o vídeo que estiver tocando nem mover o playhead. */
+let atualizandoGravacoes = false;
+async function atualizarGravacoes() {
+  if (DEMO || !estado.token || atualizandoGravacoes) return;
+  if (document.visibilityState === "hidden") return;
+  atualizandoGravacoes = true;
+  try {
+    const arq = await acharArquivoPorNome(CONFIG.NOME_INDICE);
+    if (!arq) return;
+    const indice = normalizarIndice(await baixarJson(arq.id));
+    const antes = estado.segmentos.length;
+    const ultimoAntes = antes ? estado.segmentos[antes - 1].fileId : "";
+    const ultimoNovo = indice.segmentos.length
+      ? indice.segmentos[indice.segmentos.length - 1].fileId : "";
+    if (indice.segmentos.length === antes && ultimoNovo === ultimoAntes) return;
+    estado.indice = indice;
+    if (antes === 0) { aplicarDados(); return; }
+    estado.segmentos = indice.segmentos;
+    const mapa = new Map(estado.canais.map((c) => [c.canal, c]));
+    indice.canais.forEach((c) => { if (!mapa.has(c.canal) || c.nome) mapa.set(c.canal, c); });
+    estado.segmentos.forEach((s) => {
+      if (!mapa.has(s.canal)) mapa.set(s.canal, { canal: s.canal, nome: "" });
+    });
+    estado.canais = [...mapa.values()].sort((a, b) => a.canal - b.canal);
+    mostrar($("cartao-sem-dados"), false);
+    mostrar($("cartao-nuvem-vazia"), estado.segmentos.length === 0);
+    mostrar($("cartao-timeline"), estado.segmentos.length > 0);
+    renderSeletorCanais();
+    desenharTimeline();
+  } catch (e) { /* silencioso: a próxima tentativa corrige */ }
+  finally { atualizandoGravacoes = false; }
+}
+setInterval(atualizarGravacoes, 60 * 1000);
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "visible") atualizarGravacoes();
+});
 
 function aplicarDados() {
   const indice = estado.indice;
@@ -1508,6 +1591,37 @@ document.querySelectorAll("[data-velocidade]").forEach((b) => {
     video.playbackRate = estado.velocidade;
   });
 });
+
+
+/* Tela cheia: abre o vídeo em tela cheia e gira pra horizontal quando o
+   aparelho permite (Android/Chrome). No iPhone usa o fullscreen nativo. */
+async function alternarTelaCheia() {
+  const wrap = document.querySelector(".video-wrap");
+  const video = $("video");
+  try {
+    if (document.fullscreenElement) {
+      await document.exitFullscreen();
+      return;
+    }
+    if (wrap && wrap.requestFullscreen) {
+      await wrap.requestFullscreen();
+      if (screen.orientation && screen.orientation.lock) {
+        try { await screen.orientation.lock("landscape"); } catch (e) { /* alguns navegadores nao deixam */ }
+      }
+    } else if (video && video.webkitEnterFullscreen) {
+      video.webkitEnterFullscreen();
+    }
+  } catch (e) { /* ignora: fullscreen e opcional */ }
+}
+document.addEventListener("fullscreenchange", () => {
+  if (!document.fullscreenElement && screen.orientation && screen.orientation.unlock) {
+    try { screen.orientation.unlock(); } catch (e) { /* ignora */ }
+  }
+});
+const btnTelaCheia = $("btn-tela-cheia");
+if (btnTelaCheia) btnTelaCheia.addEventListener("click", alternarTelaCheia);
+const videoEl = $("video");
+if (videoEl) videoEl.addEventListener("dblclick", alternarTelaCheia);
 
 $("btn-baixar").addEventListener("click", async () => {
   const seg = estado.segmentoAtual;
