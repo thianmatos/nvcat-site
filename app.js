@@ -65,6 +65,7 @@ const estado = {
   zoomMs: 24 * 3600 * 1000,
   janelaInicio: null,   // epoch ms do início da janela visível da timeline
   playhead: null,       // epoch ms da posição atual
+  navegandoLivre: false, // usuario arrastou a timeline: janela nao persegue a agulha
   segmentoAtual: null,
   segmentoNaTela: null, // fileId do segmento que está de fato no <video>
   velocidade: 1,
@@ -1314,6 +1315,7 @@ if (window.ResizeObserver) new ResizeObserver(agendarRedesenho).observe(canvas);
     const dx = e.clientX - inicioX;
     if (Math.abs(dx) > 5) arrastou = true;
     if (arrastou) {
+      estado.navegandoLivre = true;
       estado.janelaInicio = janelaInicial - (dx / canvas.clientWidth) * estado.zoomMs;
       prenderJanela();
       agendarRedesenho();
@@ -1353,6 +1355,7 @@ if (window.ResizeObserver) new ResizeObserver(agendarRedesenho).observe(canvas);
     alca.style.left = `calc(50% + ${dx}px)`;
     // Puxar para a direita avança no tempo; cada puxada move no
     // máximo meia janela — solte e puxe de novo para ir além.
+    estado.navegandoLivre = true;
     estado.janelaInicio = janelaInicial + (dxBruto / largura) * estado.zoomMs;
     prenderJanela();
     agendarRedesenho();
@@ -1469,6 +1472,7 @@ function proximoSegmento(seg) {
 }
 
 function buscarHorario(epochMs) {
+  estado.navegandoLivre = false;
   const lista = segmentosDoCanal(estado.canalAtual);
   if (!lista.length) return;
   let seg = lista.find((s) => epochMs >= s.inicioEpochMs && epochMs < s.fimEpochMs);
@@ -1549,7 +1553,7 @@ video.addEventListener("timeupdate", () => {
   estado.playhead = seg.inicioEpochMs + video.currentTime * 1000;
   atualizarRelogio();
   // Se o playhead sair da janela enquanto toca, a janela acompanha.
-  if (!video.paused &&
+  if (!video.paused && !estado.navegandoLivre &&
       (estado.playhead > estado.janelaInicio + estado.zoomMs ||
        estado.playhead < estado.janelaInicio)) {
     estado.janelaInicio = estado.playhead - estado.zoomMs * 0.15;
@@ -1583,8 +1587,9 @@ function avancarSegmento() {
     sincronizarInputDia();
   }
   carregarSegmento(prox, 0, true);
-  if (prox.inicioEpochMs < estado.janelaInicio ||
-      prox.inicioEpochMs > estado.janelaInicio + estado.zoomMs) {
+  if (!estado.navegandoLivre &&
+      (prox.inicioEpochMs < estado.janelaInicio ||
+       prox.inicioEpochMs > estado.janelaInicio + estado.zoomMs)) {
     centralizarJanelaNoPlayhead();
   }
 }
