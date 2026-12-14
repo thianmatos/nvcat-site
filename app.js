@@ -65,7 +65,8 @@ const estado = {
   zoomMs: 24 * 3600 * 1000,
   janelaInicio: null,   // epoch ms do início da janela visível da timeline
   playhead: null,       // epoch ms da posição atual
-  navegandoLivre: false, // usuario arrastou a timeline: janela nao persegue a agulha
+  navegandoLivre: false,
+  timelineInicializada: false, // usuario arrastou a timeline: janela nao persegue a agulha
   segmentoAtual: null,
   segmentoNaTela: null, // fileId do segmento que está de fato no <video>
   velocidade: 1,
@@ -607,7 +608,16 @@ function aplicarDados() {
     $("info-fuso").textContent = `Horários no fuso do aparelho que gravou: ${estado.fuso}`;
     renderSeletorCanais();
     sincronizarInputDia();
-    centralizarJanelaNoPlayhead();
+    // So centraliza na primeira carga. Nas atualizacoes de 60s a
+    // janela/agulha ficam onde o usuario esta (nada de voltar
+    // la pra tras sozinho).
+    if (!estado.timelineInicializada) {
+      const doDia = segmentosDoDia();
+      if (doDia.length)
+        estado.playhead = doDia[doDia.length - 1].inicioEpochMs;
+      centralizarJanelaNoPlayhead();
+      estado.timelineInicializada = true;
+    }
     verificarHevc();
     desenharTimeline();
     atualizarRelogio();
