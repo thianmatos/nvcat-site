@@ -4,9 +4,34 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>NV-CAT — Política de Privacidade</title>
-<link rel="stylesheet" href="style.css">
+<link rel="icon" type="image/png" href="logo.png">
+<link rel="stylesheet" href="style.css?v=3">
 </head>
 <body>
+<header class="topo">
+  <div class="marca">
+    <img class="logo" src="logo.png" alt="Logo do NV-CAT" width="48" height="48">
+    <div class="marca-texto">
+      <strong>NV-CAT</strong>
+      <small>Local NVR · By @thianmatos</small>
+    </div>
+  </div>
+  <div class="topo-acoes">
+    <button id="btn-tema" class="btn btn-fantasma" type="button" aria-label="Alternar tema claro/escuro">◐ Tema</button>
+  </div>
+</header>
+<script>
+(function () {
+  var salvo = localStorage.getItem("nvcat-tema");
+  var escuro = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+  document.documentElement.dataset.tema = salvo || (escuro ? "escuro" : "claro");
+  document.getElementById("btn-tema").addEventListener("click", function () {
+    var novo = document.documentElement.dataset.tema === "escuro" ? "claro" : "escuro";
+    document.documentElement.dataset.tema = novo;
+    localStorage.setItem("nvcat-tema", novo);
+  });
+})();
+</script>
 <main style="max-width:760px;margin:0 auto;padding:24px;line-height:1.6">
 <h1>NV-CAT — Política de Privacidade</h1>
 <p><em>Última atualização: 14 de dezembro de 2026. Desenvolvedor: Christian Matos (@thianmatos).</em></p>

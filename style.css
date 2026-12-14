@@ -314,3 +314,15 @@ code { background: var(--superficie-2); padding: 1px 5px; border-radius: 5px; fo
 /* Tela cheia do vídeo (horizontal) */
 .video-wrap:fullscreen { max-height: none; border-radius: 0; }
 .video-wrap:fullscreen video { width: 100%; height: 100%; }
+
+/* Tema disponivel em todas as telas: topo fixo, sempre visivel */
+.topo {
+  position: sticky; top: 0; z-index: 50;
+  background: var(--fundo);
+}
+#btn-tema {
+  background: var(--pessego);
+  color: var(--texto);
+  border-color: transparent;
+  font-weight: 700;
+}
