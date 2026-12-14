@@ -206,6 +206,17 @@ function temSessaoSalva() {
   try { return !!localStorage.getItem(CHAVE_SESSAO); } catch (e) { return false; }
 }
 
+
+/* Restauração imediata: se há sessão salva válida, entra direto sem
+   esperar o Google carregar e sem mostrar a tela de login. */
+if (!DEMO) {
+  const _salvo = sessaoSalvaValida();
+  if (_salvo && !estado.token) {
+    estado.token = _salvo;
+    aoEntrar();
+  }
+}
+
 function initGoogle() {
   if (DEMO) return;
   const tentar = () => {
