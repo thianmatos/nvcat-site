@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NV-CAT — Tutorial da família: convites e assistir às gravações</title>
+<meta name="description" content="Como convidar a família para assistir às gravações do NV-CAT pelo NV-CAT Viewer: código de convite, escolher a pasta da família e problemas comuns.">
+<link rel="icon" type="image/png" href="logo.png">
+<link rel="stylesheet" href="style.css?v=7">
+<style>
+  .tutorial { max-width: 820px; margin: 0 auto; }
+  .tutorial h2 { margin-top: 28px; }
+  .tutorial ol, .tutorial ul { line-height: 1.65; padding-left: 1.4em; }
+  .tutorial li { margin: 6px 0; }
+  .tutorial p { line-height: 1.65; }
+  .alerta { border-left: 4px solid #c62828; padding: 10px 14px; margin: 16px 0; background: rgba(198,40,40,.08); border-radius: 0 10px 10px 0; }
+  .dica { border-left: 4px solid #6a9acd; padding: 10px 14px; margin: 16px 0; background: rgba(106,154,205,.12); border-radius: 0 10px 10px 0; }
+  table.papeis { border-collapse: collapse; width: 100%; margin: 12px 0; }
+  table.papeis th, table.papeis td { border: 1px solid rgba(127,127,127,.35); padding: 8px 10px; text-align: left; vertical-align: top; }
+</style>
+</head>
+<body>
+<header class="topo">
+  <div class="marca">
+    <img class="logo" src="logo.png" alt="Logo do NV-CAT" width="48" height="48">
+    <div class="marca-texto">
+      <strong>NV-CAT</strong>
+      <small>Local NVR · By @thianmatos</small>
+    </div>
+  </div>
+  <div class="topo-acoes">
+    <a class="btn btn-fantasma" href="index.html">Assistir gravações</a>
+  </div>
+</header>
+
+<main class="conteudo">
+<section class="cartao tutorial">
+  <h1>Tutorial da família 🐱</h1>
+  <p>Um aparelho grava as câmeras da casa, e todo mundo da família assiste às gravações pelo celular, tablet ou TV. Sem mensalidade: as gravações ficam no Google Drive de quem grava.</p>
+
+  <div class="alerta">
+    <strong>Atenção, o ponto que mais confunde:</strong> o e-mail que o Google manda <strong>não traz nenhum código</strong>. Ele é só um aviso de que a pasta foi compartilhada. O <strong>código do convite</strong> é gerado no aplicativo de quem grava, e essa pessoa envia o código para você por WhatsApp (ou outro jeito). São duas coisas separadas.
+  </div>
+
+  <h2>1. Os dois aplicativos</h2>
+  <p>São dois apps que trabalham juntos, e os dois ficam na mesma página:
+    <a href="https://github.com/thianmatos/NV-CAT/releases">github.com/thianmatos/NV-CAT/releases</a></p>
+  <table class="papeis">
+    <tr><th>Aplicativo</th><th>Instalar onde</th><th>Para que serve</th></tr>
+    <tr><td><strong>NV-CAT</strong></td><td>No aparelho que fica em casa gravando (um celular ou tablet antigo serve)</td><td>Grava as câmeras e envia as gravações para a nuvem</td></tr>
+    <tr><td><strong>NV-CAT Viewer</strong></td><td>No celular/tablet de cada pessoa da família</td><td>Só assistir às gravações, tirar foto e salvar trechos</td></tr>
+  </table>
+  <p>Na página, baixe a versão mais nova dos dois arquivos (terminam em <code>.apk</code>). Ao instalar, o Android pode pedir permissão para instalar de fora da Play Store — é normal, pode permitir.</p>
+
+  <h2>2. Quem grava: ligar a nuvem (só uma vez)</h2>
+  <p>Isso é feito pela pessoa dona das câmeras, no aparelho que grava:</p>
+  <ol>
+    <li>Abra o <strong>NV-CAT</strong> no aparelho que vai ficar gravando.</li>
+    <li>Vá em <strong>Ajustes</strong> e ligue o armazenamento em nuvem (<strong>Google Drive</strong>), entrando com a conta Google dessa pessoa.</li>
+    <li>Volte e ligue a gravação das câmeras.</li>
+    <li>Pronto: as gravações passam a subir sozinhas para uma pasta chamada <strong>NV-CAT</strong> no Drive dela.</li>
+  </ol>
+  <p>Sem a nuvem ligada, a família não consegue assistir de fora de casa — por isso esse passo vem primeiro.</p>
+
+  <h2>3. Quem grava: convidar a família</h2>
+  <p>Ainda no aparelho que grava, para cada pessoa que vai assistir:</p>
+  <ol>
+    <li>Abra <strong>Ajustes → Convidar família</strong>.</li>
+    <li>Digite o <strong>e-mail Google</strong> da pessoa (precisa ser conta Google/Gmail, porque as gravações moram no Drive).</li>
+    <li>Toque em <strong>Convidar</strong>.</li>
+    <li>Agora toque em <strong>Compartilhar código de convite</strong> e envie o texto para a pessoa, por exemplo pelo <strong>WhatsApp</strong>. O código começa com <code>NVCAT1.</code></li>
+  </ol>
+  <div class="dica">
+    <strong>E o e-mail que a pessoa recebe?</strong> Ao convidar, o Google manda um e-mail automático avisando que a pasta foi compartilhada. <strong>Esse e-mail não tem código nenhum e não precisa fazer nada com ele</strong> — é só um aviso. O código de verdade é o do passo 4, que você envia pelo WhatsApp.
+  </div>
+  <p>Quem é convidado <strong>só assiste</strong>: não grava, não apaga nada e não mexe nas câmeras.</p>
+
+  <h2>4. Convidado: entrar e ver as gravações (só uma vez)</h2>
+  <p>No aparelho da pessoa convidada:</p>
+  <ol>
+    <li>Instale o <strong>NV-CAT Viewer</strong> (da mesma página do passo 1).</li>
+    <li>Confira que o aplicativo <strong>Google Drive</strong> está instalado e logado com a <strong>mesma conta que foi convidada</strong>. Isso é importante para o passo 5 funcionar.</li>
+    <li>Abra o Viewer e toque em <strong>Entrar com Google</strong>, entrando com a <strong>conta convidada</strong> (não a de quem grava).</li>
+    <li>Toque em <strong>Aceitar convite</strong> e cole o <strong>código</strong> que chegou pelo WhatsApp.</li>
+    <li>Toque em <strong>Escolher pasta da família</strong>. Vai abrir o seletor de arquivos do Android:
+      <ol>
+        <li>Abra o <strong>Google Drive</strong> no menu do seletor.</li>
+        <li>Entre em <strong>Compartilhados comigo</strong>.</li>
+        <li>Selecione a pasta <strong>NV-CAT</strong>.</li>
+        <li>Confirme em <strong>Usar esta pasta</strong> (ou <strong>Permitir</strong>, depende do aparelho).</li>
+      </ol>
+    </li>
+    <li>Volte para o Viewer e abra a aba <strong>Gravações</strong>. Os canais e a linha do tempo devem aparecer cheios. 🎉</li>
+  </ol>
+  <p>A pasta só precisa ser escolhida <strong>uma vez</strong>. Depois disso, as gravações novas entram sozinhas ao tocar em <strong>Atualizar gravações</strong>.</p>
+
+  <h2>5. Assistir às gravações</h2>
+  <p>Na aba <strong>Gravações</strong> do Viewer:</p>
+  <ol>
+    <li>Escolha o <strong>canal</strong> (a câmera) nos botões no topo.</li>
+    <li>Escolha o <strong>dia</strong> com as setinhas ou tocando na data.</li>
+    <li>Na <strong>linha do tempo</strong>, as faixas azuis são gravação. Toque no horário que quer ver, ou arraste para passear pelo dia.</li>
+    <li>Use o <strong>zoom</strong> (24h, 6h, 1h, 10min) para aproximar ou afastar a linha do tempo.</li>
+    <li>Toque no botão de <strong>tela cheia</strong> no canto do vídeo para assistir grande. Na tela cheia, tocar na tela mostra/esconde o painel com <strong>Foto</strong>, <strong>Gravar trecho</strong>, <strong>Reproduzir/Pausar</strong> e <strong>Minimizar</strong>.</li>
+    <li><strong>Foto</strong> tira uma foto da gravação naquele instante, com animação de foto saindo da câmera.</li>
+    <li><strong>Gravar trecho</strong> marca o começo de um clipe; quando chegar no fim, toque em <strong>Salvar trecho</strong>.</li>
+    <li>Fotos e trechos salvos ficam na aba <strong>Galeria</strong>.</li>
+  </ol>
+  <p>Bom saber: as gravações que já subiram para a nuvem funcionam <strong>mesmo com o aparelho servidor desligado</strong>. Gravações <strong>novas</strong> só aparecem enquanto o aparelho de casa estiver gravando e enviando.</p>
+
+  <h2>6. Tirar alguém e segurança</h2>
+  <p>Para remover uma pessoa convidada, no aparelho que grava:</p>
+  <ol>
+    <li>Abra <strong>Ajustes → Convidar família</strong>.</li>
+    <li>Na lista de convidados, toque no botão vermelho <strong>Revogar</strong> ao lado do nome/e-mail da pessoa.</li>
+    <li>Pronto: ela perde o acesso às gravações.</li>
+  </ol>
+  <div class="alerta">
+    <strong>Nunca</strong> mude a pasta NV-CAT do Drive para <strong>“Qualquer pessoa com o link”</strong>. Isso deixaria qualquer pessoa com o link assistindo às câmeras da casa, sem convite. Mantenha sempre em <strong>Restrito</strong> (só pessoas convidadas). E nem adianta para o aplicativo: o acesso da família é pelo convite + escolher a pasta, não pelo link.
+  </div>
+  <ul>
+    <li>Convide só e-mails de pessoas da família em quem você confia.</li>
+    <li>Se alguém sair da família ou trocar de celular, revogue o convite e convide de novo se precisar.</li>
+  </ul>
+
+  <h2>7. Problemas comuns</h2>
+  <p><strong>A linha do tempo está vazia, mas os canais aparecem.</strong><br>
+  Quase sempre é porque a pasta ainda não foi escolhida. Faça o passo 5 da seção 4 (<strong>Escolher pasta da família → Drive → Compartilhados comigo → pasta NV-CAT</strong>) e depois toque em <strong>Atualizar gravações</strong>. Confira também se o zoom está em <strong>24h</strong> e se o dia escolhido tem gravação.</p>
+
+  <p><strong>Não encontro a pasta NV-CAT em “Compartilhados comigo”.</strong><br>
+  Confira se o aplicativo Google Drive está logado com a <strong>mesma conta</strong> que foi convidada. Se estiver com outra conta, a pasta não aparece. Também confira se o convite foi feito para o e-mail certo.</p>
+
+  <p><strong>Entrei, mas não vejo nada / parece conta errada.</strong><br>
+  Saia e entre de novo no Viewer com a conta convidada. Entrar com a conta de outra pessoa não mostra as gravações da casa.</p>
+
+  <p><strong>Cadê o código? No e-mail não tem código.</strong><br>
+  É assim mesmo: o e-mail do Google é só um aviso. Peça para quem grava enviar o código pelo WhatsApp (<strong>Ajustes → Convidar família → Compartilhar código de convite</strong> no aparelho dela).</p>
+
+  <p><strong>Como atualizo os aplicativos?</strong><br>
+  Quando houver versão nova, aparece uma faixa <strong>“Atualização disponível”</strong> dentro do app — toque nela para atualizar. Também dá para tocar no <strong>logo</strong> do app a qualquer momento para verificar. A atualização instala por cima e não apaga configurações nem gravações.</p>
+
+  <p><strong>Preciso deixar o aparelho de casa ligado para assistir?</strong><br>
+  Para assistir ao que já foi gravado e enviado, não. Para gravações novas continuarem chegando, sim: ele precisa estar gravando.</p>
+
+  <p class="nota">NV-CAT + NV-CAT Viewer · By @thianmatos · <a href="index.html">Voltar para assistir gravações</a></p>
+</section>
+</main>
+
+<footer class="rodape">
+  <p>NV-CAT Local NVR · By @thianmatos · Tutorial da família.</p>
+</footer>
+</body>
+</html>
